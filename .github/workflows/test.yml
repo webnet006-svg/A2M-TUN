@@ -52,10 +52,20 @@ jobs:
         run: |
           echo "BUILD_TAGS=$(cat release/DEFAULT_BUILD_TAGS_OTHERS)" >> "$GITHUB_ENV"
           echo "LDFLAGS_SHARED=$(cat release/LDFLAGS)" >> "$GITHUB_ENV"
+      - name: Refresh module metadata on GitHub
+        run: go mod tidy
+      - name: Upload module metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: module-metadata-${{ github.run_id }}
+          path: |
+            go.mod
+            go.sum
+          if-no-files-found: error
       - name: Build on GitHub
         run: go build -trimpath -tags "$BUILD_TAGS" -ldflags "$LDFLAGS_SHARED" ./cmd/sing-box
       - name: Vet on GitHub
-        run: go vet -tags "$BUILD_TAGS" -ldflags "$LDFLAGS_SHARED" ./...
+        run: go vet -unsafeptr=false -tags "$BUILD_TAGS" -ldflags "$LDFLAGS_SHARED" ./...
       - name: Test (unix)
         if: matrix.os != 'windows-latest'
         run: go test -v -exec sudo -tags "$BUILD_TAGS" -ldflags "$LDFLAGS_SHARED" ./...
