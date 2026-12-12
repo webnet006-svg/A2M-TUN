@@ -60,7 +60,7 @@ jobs:
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
         with:
-          version: v2.4.0
+          version: v2.16.0
           args: --timeout=30m
           install-mode: binary
           verify: true
