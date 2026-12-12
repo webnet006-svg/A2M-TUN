@@ -43,6 +43,6 @@ linters:
       - third_party$
       - builtin$
       - examples$
-  formatters:
-    enable:
-      - gofumpt
+formatters:
+  enable:
+    - gofumpt
