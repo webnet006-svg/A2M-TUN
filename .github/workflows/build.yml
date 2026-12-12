@@ -733,6 +733,7 @@ jobs:
           mv libbox.aar libbox-legacy.aar dist/${{ matrix.go_arch }}
         env:
           ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+          CGO_LDFLAGS_ALLOW: "-l:.*"
       - name: Upload library
         uses: actions/upload-artifact@v4
         with:
