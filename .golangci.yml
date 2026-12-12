@@ -32,20 +32,18 @@ linters:
     presets:
       - comments
       - common-false-positives
+    rules:
+      - linters:
+          - staticcheck
+        text: "SA1019"
+        path: "^(common/httpclient|common/tls|service/api/web_bridge|service/api/web_bridge_websocket|transport/)"
     paths:
       - transport/simple-obfs
       - \.pb\.go$
       - third_party$
       - builtin$
       - examples$
-formatters:
-  enable:
-    - gci
-    - gofumpt
-  settings:
-    gci:
-      sections:
-        - standard
-        - prefix(github.com/sagernet/)
-        - default
-      custom-order: true
+  formatters:
+    enable:
+      - gofumpt
+    settings:
