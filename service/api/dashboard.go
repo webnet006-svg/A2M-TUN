@@ -19,13 +19,15 @@ import (
 	"github.com/sagernet/sing/service/filemanager"
 )
 
-const dashboardRoutePrefix = "/dashboard/"
-const dashboardEtagFileName = ".etag"
-const defaultDashboardURL = "https://github.com/SagerNet/sing-box-dashboard/archive/refs/heads/gh-pages.zip"
-const maxDashboardArchiveSize = 64 << 20
-const maxDashboardExtractedSize = 256 << 20
-const maxDashboardFileSize = 16 << 20
-const maxDashboardFileCount = 4096
+const (
+	dashboardRoutePrefix      = "/dashboard/"
+	dashboardEtagFileName     = ".etag"
+	defaultDashboardURL       = "https://github.com/SagerNet/sing-box-dashboard/archive/refs/heads/gh-pages.zip"
+	maxDashboardArchiveSize   = 64 << 20
+	maxDashboardExtractedSize = 256 << 20
+	maxDashboardFileSize      = 16 << 20
+	maxDashboardFileCount     = 4096
+)
 
 type dashboardStatus int
 
