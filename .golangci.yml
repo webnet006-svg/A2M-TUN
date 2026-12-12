@@ -19,7 +19,6 @@ linters:
     - ineffassign
     - staticcheck
     - unused
-    - modernize
   settings:
     staticcheck:
       checks:

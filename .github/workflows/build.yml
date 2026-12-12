@@ -70,6 +70,8 @@ jobs:
           path: ~/.cache/go-build
           key: go-build-tools-linux-${{ hashFiles('go.sum') }}
           restore-keys: go-build-tools-linux-
+      - name: Refresh module metadata
+        run: go mod tidy
       - name: Check input version
         if: github.event_name == 'workflow_dispatch'
         run: |-
