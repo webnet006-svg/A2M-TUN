@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/gofrs/uuid/v5"
+	C "github.com/sagernet/sing-box/constant"
 	E "github.com/sagernet/sing/common/exceptions"
 )
 
@@ -155,6 +156,17 @@ func validateInboundTLS(path string, tls *InboundTLSOptions, required bool) erro
 			return validationError(path, "tls.enabled", "TLS is required", "true")
 		}
 	}
+	if tls.Enabled && tls.Reality != nil && tls.Reality.Enabled {
+		if err := validateNonEmpty(path, "tls.reality.private_key", tls.Reality.PrivateKey); err != nil {
+			return err
+		}
+		if err := validateNonEmpty(path, "tls.reality.handshake.server", tls.Reality.Handshake.Server); err != nil {
+			return err
+		}
+		if tls.Reality.Handshake.ServerPort == 0 {
+			return validationError(path, "tls.reality.handshake.server_port", "port is zero", "a fixed port from 1 to 65535")
+		}
+	}
 	return nil
 }
 
@@ -173,6 +185,21 @@ func validateOutboundTLS(path string, tls *OutboundTLSOptions, required bool) er
 			return validationError(path, "tls.enabled", "TLS is required", "true")
 		}
 	}
+	if tls.Enabled && tls.Reality != nil && tls.Reality.Enabled {
+		if err := validateNonEmpty(path, "tls.reality.public_key", tls.Reality.PublicKey); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func validateV2RayTransport(path string, transport *V2RayTransportOptions, tlsEnabled bool) error {
+	if transport == nil || transport.Type == "" {
+		return nil
+	}
+	if transport.Type == C.V2RayTransportTypeQUIC && !tlsEnabled {
+		return validationError(path, "transport", "QUIC transport requires TLS", "tls.enabled=true")
+	}
 	return nil
 }
 
@@ -190,14 +217,20 @@ func validateVLESSInbound(path string, options *VLESSInboundOptions) error {
 	if err := validateUnique(path, "users", ids); err != nil {
 		return err
 	}
-	return validateInboundTLS(path, options.TLS, false)
+	if err := validateInboundTLS(path, options.TLS, false); err != nil {
+		return err
+	}
+	return validateV2RayTransport(path, options.Transport, options.TLS != nil && options.TLS.Enabled)
 }
 
 func validateVLESSOutbound(path string, options *VLESSOutboundOptions) error {
 	if err := validateUUID(path, "uuid", options.UUID); err != nil {
 		return err
 	}
-	return validateOutboundTLS(path, options.TLS, false)
+	if err := validateOutboundTLS(path, options.TLS, false); err != nil {
+		return err
+	}
+	return validateV2RayTransport(path, options.Transport, options.TLS != nil && options.TLS.Enabled)
 }
 
 func validateVMessInbound(path string, options *VMessInboundOptions) error {
@@ -217,7 +250,10 @@ func validateVMessInbound(path string, options *VMessInboundOptions) error {
 	if err := validateUnique(path, "users", ids); err != nil {
 		return err
 	}
-	return validateInboundTLS(path, options.TLS, false)
+	if err := validateInboundTLS(path, options.TLS, false); err != nil {
+		return err
+	}
+	return validateV2RayTransport(path, options.Transport, options.TLS != nil && options.TLS.Enabled)
 }
 
 func validateVMessOutbound(path string, options *VMessOutboundOptions) error {
@@ -227,7 +263,10 @@ func validateVMessOutbound(path string, options *VMessOutboundOptions) error {
 	if options.AlterId < 0 {
 		return validationError(path, "alter_id", "negative value", "a non-negative number")
 	}
-	return validateOutboundTLS(path, options.TLS, false)
+	if err := validateOutboundTLS(path, options.TLS, false); err != nil {
+		return err
+	}
+	return validateV2RayTransport(path, options.Transport, options.TLS != nil && options.TLS.Enabled)
 }
 
 func validateTrojanInbound(path string, options *TrojanInboundOptions) error {
@@ -244,14 +283,20 @@ func validateTrojanInbound(path string, options *TrojanInboundOptions) error {
 	if err := validateUnique(path, "users", passwords); err != nil {
 		return err
 	}
-	return validateInboundTLS(path, options.TLS, false)
+	if err := validateInboundTLS(path, options.TLS, false); err != nil {
+		return err
+	}
+	return validateV2RayTransport(path, options.Transport, options.TLS != nil && options.TLS.Enabled)
 }
 
 func validateTrojanOutbound(path string, options *TrojanOutboundOptions) error {
 	if err := validateNonEmpty(path, "password", options.Password); err != nil {
 		return err
 	}
-	return validateOutboundTLS(path, options.TLS, false)
+	if err := validateOutboundTLS(path, options.TLS, false); err != nil {
+		return err
+	}
+	return validateV2RayTransport(path, options.Transport, options.TLS != nil && options.TLS.Enabled)
 }
 
 func validateAnyTLSInbound(path string, options *AnyTLSInboundOptions) error {

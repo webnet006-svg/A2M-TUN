@@ -17,6 +17,11 @@ Available transports:
 * gRPC
 * HTTPUpgrade
 
+The QUIC transport requires TLS to be explicitly enabled on the same
+inbound or outbound. A configuration using `"type": "quic"` with
+`"tls": {"enabled": false}` or without a TLS object is rejected before the
+connection is created.
+
 !!! warning "Difference from v2ray-core"
 
     * No TCP transport, plain HTTP is merged into the HTTP transport.

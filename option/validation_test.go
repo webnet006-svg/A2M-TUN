@@ -1,6 +1,10 @@
 package option
 
-import "testing"
+import (
+	"testing"
+
+	C "github.com/sagernet/sing-box/constant"
+)
 
 func TestValidateVLESSInbound(t *testing.T) {
 	valid := &VLESSInboundOptions{Users: []VLESSUser{{UUID: "550e8400-e29b-41d4-a716-446655440000"}}}
@@ -53,6 +57,26 @@ func TestValidateTUICAndBandwidth(t *testing.T) {
 	}
 	if err := validateHysteriaInbound("inbounds[0] (hysteria)", &HysteriaInboundOptions{UpMbps: -1}); err == nil {
 		t.Fatal("negative Hysteria bandwidth was accepted")
+	}
+}
+
+func TestValidateV2RayTransportAndReality(t *testing.T) {
+	base := &VLESSInboundOptions{
+		Users: []VLESSUser{{UUID: "550e8400-e29b-41d4-a716-446655440000"}},
+		Transport: &V2RayTransportOptions{Type: C.V2RayTransportTypeQUIC},
+	}
+	if err := validateVLESSInbound("inbounds[0] (vless)", base); err == nil {
+		t.Fatal("V2Ray QUIC transport without TLS was accepted")
+	}
+
+	reality := &VLESSInboundOptions{
+		Users: []VLESSUser{{UUID: "550e8400-e29b-41d4-a716-446655440000"}},
+		InboundTLSOptionsContainer: InboundTLSOptionsContainer{
+			TLS: &InboundTLSOptions{Enabled: true, Reality: &InboundRealityOptions{Enabled: true}},
+		},
+	}
+	if err := validateVLESSInbound("inbounds[0] (vless)", reality); err == nil {
+		t.Fatal("Reality without a private key or handshake was accepted")
 	}
 }
 
