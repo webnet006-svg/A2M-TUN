@@ -62,7 +62,9 @@ func TestValidateTUICAndBandwidth(t *testing.T) {
 
 func TestValidateV2RayTransportAndReality(t *testing.T) {
 	base := &VLESSInboundOptions{
-		Users: []VLESSUser{{UUID: "550e8400-e29b-41d4-a716-446655440000"}},
+		Users: []VLESSUser{
+			{UUID: "550e8400-e29b-41d4-a716-446655440000"},
+		},
 		Transport: &V2RayTransportOptions{Type: C.V2RayTransportTypeQUIC},
 	}
 	if err := validateVLESSInbound("inbounds[0] (vless)", base); err == nil {
@@ -70,7 +72,9 @@ func TestValidateV2RayTransportAndReality(t *testing.T) {
 	}
 
 	reality := &VLESSInboundOptions{
-		Users: []VLESSUser{{UUID: "550e8400-e29b-41d4-a716-446655440000"}},
+		Users: []VLESSUser{
+			{UUID: "550e8400-e29b-41d4-a716-446655440000"},
+		},
 		InboundTLSOptionsContainer: InboundTLSOptionsContainer{
 			TLS: &InboundTLSOptions{Enabled: true, Reality: &InboundRealityOptions{Enabled: true}},
 		},
