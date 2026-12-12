@@ -58,7 +58,9 @@ func TestValidateTUICAndBandwidth(t *testing.T) {
 
 func TestValidateShadowTLSVersions(t *testing.T) {
 	v1 := &ShadowTLSInboundOptions{
-		Handshake: ShadowTLSHandshakeOptions{ServerOptions: ServerOptions{Server: "example.com", ServerPort: 443}},
+		Handshake: ShadowTLSHandshakeOptions{
+			ServerOptions: ServerOptions{Server: "example.com", ServerPort: 443},
+		},
 	}
 	if err := validateShadowTLSInbound("inbounds[0] (shadowtls)", v1); err != nil {
 		t.Fatalf("valid ShadowTLS v1 configuration rejected: %v", err)
@@ -69,8 +71,10 @@ func TestValidateShadowTLSVersions(t *testing.T) {
 	}
 	v3 := &ShadowTLSInboundOptions{
 		Version: 3,
-		Users: []ShadowTLSUser{{Password: "secret"}},
-		Handshake: ShadowTLSHandshakeOptions{ServerOptions: ServerOptions{Server: "example.com", ServerPort: 443}},
+		Users:   []ShadowTLSUser{{Password: "secret"}},
+		Handshake: ShadowTLSHandshakeOptions{
+			ServerOptions: ServerOptions{Server: "example.com", ServerPort: 443},
+		},
 	}
 	if err := validateShadowTLSInbound("inbounds[0] (shadowtls)", v3); err != nil {
 		t.Fatalf("valid ShadowTLS v3 configuration rejected: %v", err)
