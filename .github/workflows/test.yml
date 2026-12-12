@@ -54,16 +54,20 @@ jobs:
           echo "LDFLAGS_SHARED=$(cat release/LDFLAGS)" >> "$GITHUB_ENV"
       - name: Refresh module metadata on GitHub
         run: go mod tidy
+      - name: Format hardened Go files on GitHub
+        run: |
+          go install mvdan.cc/gofumpt@v0.12.0
+          "$(go env GOPATH)/bin/gofumpt" -w service/api/dashboard.go service/powerreport/recorder.go
       - name: Commit refreshed module metadata
         if: github.event_name == 'push' && github.ref == 'refs/heads/testing'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git diff --quiet -- go.mod go.sum; then
-            echo "Module metadata is already up to date."
+          if git diff --quiet -- go.mod go.sum service/api/dashboard.go service/powerreport/recorder.go; then
+            echo "Generated metadata and formatting are already up to date."
           else
-            git add go.mod go.sum
-            git commit -m "build: refresh Go module metadata"
+            git add go.mod go.sum service/api/dashboard.go service/powerreport/recorder.go
+            git commit -m "build: refresh generated Go metadata and formatting"
             git push origin HEAD:testing
           fi
       - name: Upload module metadata
