@@ -20,9 +20,13 @@ import (
 )
 
 const (
-	dashboardRoutePrefix  = "/dashboard/"
-	dashboardEtagFileName = ".etag"
-	defaultDashboardURL   = "https://github.com/SagerNet/sing-box-dashboard/archive/refs/heads/gh-pages.zip"
+	dashboardRoutePrefix       = "/dashboard/"
+	dashboardEtagFileName      = ".etag"
+	defaultDashboardURL        = "https://github.com/SagerNet/sing-box-dashboard/archive/refs/heads/gh-pages.zip"
+	maxDashboardArchiveSize    = 64 << 20
+	maxDashboardExtractedSize  = 256 << 20
+	maxDashboardFileSize       = 16 << 20
+	maxDashboardFileCount      = 4096
 )
 
 type dashboardStatus int
@@ -86,7 +90,7 @@ func (d *dashboard) start(ctx context.Context) error {
 	if err != nil {
 		return E.Cause(err, "create dashboard http client")
 	}
-	d.httpClient = &http.Client{Transport: transport}
+	d.httpClient = &http.Client{Transport: transport, Timeout: 2 * time.Minute}
 	go d.loopUpdate(ctx, status)
 	return nil
 }
@@ -200,10 +204,14 @@ func (d *dashboard) extract(body io.Reader, etag string) error {
 	}
 	tempZipPath := tempFile.Name()
 	defer filemanager.Remove(d.ctx, tempZipPath)
-	_, err = io.Copy(tempFile, body)
+	limitedBody := io.LimitReader(body, maxDashboardArchiveSize+1)
+	written, err := io.Copy(tempFile, limitedBody)
 	tempFile.Close()
 	if err != nil {
 		return err
+	}
+	if written > maxDashboardArchiveSize {
+		return E.New("dashboard archive exceeds maximum size")
 	}
 	reader, err := zip.OpenReader(tempZipPath)
 	if err != nil {
@@ -221,6 +229,10 @@ func (d *dashboard) extract(body io.Reader, etag string) error {
 		return err
 	}
 	trimDir := zipIsInSingleDirectory(reader.File)
+	if len(reader.File) > maxDashboardFileCount {
+		return E.New("dashboard archive contains too many files")
+	}
+	var extractedSize int64
 	for _, file := range reader.File {
 		if file.FileInfo().IsDir() {
 			continue
@@ -237,16 +249,27 @@ func (d *dashboard) extract(body io.Reader, etag string) error {
 			filemanager.RemoveAll(d.ctx, tempDir)
 			return E.New("invalid dashboard archive entry: ", file.Name)
 		}
+		if file.UncompressedSize64 > maxDashboardFileSize || file.UncompressedSize64 > uint64(maxDashboardExtractedSize-extractedSize) {
+			filemanager.RemoveAll(d.ctx, tempDir)
+			return E.New("dashboard archive entry exceeds maximum size: ", file.Name)
+		}
+		extractedSize += int64(file.UncompressedSize64)
 		savePath := filepath.Join(tempDir, relativePath)
 		err = filemanager.MkdirAll(d.ctx, filepath.Dir(savePath), 0o755)
 		if err != nil {
 			filemanager.RemoveAll(d.ctx, tempDir)
 			return err
 		}
-		err = extractZipEntry(d.ctx, file, savePath)
+		var written int64
+		written, err = extractZipEntry(d.ctx, file, savePath)
 		if err != nil {
 			filemanager.RemoveAll(d.ctx, tempDir)
 			return err
+		}
+		extractedSize += written - int64(file.UncompressedSize64)
+		if extractedSize > maxDashboardExtractedSize {
+			filemanager.RemoveAll(d.ctx, tempDir)
+			return E.New("dashboard archive exceeds maximum extracted size")
 		}
 	}
 	err = filemanager.WriteFile(d.ctx, filepath.Join(tempDir, dashboardEtagFileName), []byte(etag), 0o644)
@@ -261,19 +284,25 @@ func (d *dashboard) extract(body io.Reader, etag string) error {
 	return filemanager.Rename(d.ctx, tempDir, d.path)
 }
 
-func extractZipEntry(ctx context.Context, file *zip.File, savePath string) error {
+func extractZipEntry(ctx context.Context, file *zip.File, savePath string) (int64, error) {
 	reader, err := file.Open()
 	if err != nil {
-		return err
+		return 0, err
 	}
 	defer reader.Close()
 	writer, err := filemanager.Create(ctx, savePath)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	defer writer.Close()
-	_, err = io.Copy(writer, reader)
-	return err
+	written, err := io.Copy(writer, io.LimitReader(reader, maxDashboardFileSize+1))
+	if err != nil {
+		return written, err
+	}
+	if written > maxDashboardFileSize {
+		return written, E.New("dashboard archive entry exceeds maximum size: ", file.Name)
+	}
+	return written, nil
 }
 
 // GitHub archives wrap every file under a single "<repo>-<branch>/" top-level directory.

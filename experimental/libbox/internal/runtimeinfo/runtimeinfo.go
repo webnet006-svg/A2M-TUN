@@ -50,7 +50,7 @@ func WriteFile(path string) error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(path, content, 0o666)
+	return os.WriteFile(path, content, 0o600)
 }
 
 func collectMetrics() map[string]uint64 {

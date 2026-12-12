@@ -50,6 +50,9 @@ Clients authenticate with the standard `authorization: Bearer <secret>` gRPC met
 
 If empty, authentication is disabled.
 
+For any listener reachable from another host, a non-empty secret is required.
+Use TLS as well for remote access because the secret is sent as a bearer token.
+
 #### access_control_allow_origin
 
 CORS allowed origins, `*` will be used if empty.

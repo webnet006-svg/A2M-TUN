@@ -48,7 +48,9 @@ func baseReportMetadata() reportMetadata {
 
 func writeReportFile(destPath string, name string, content []byte) {
 	filePath := filepath.Join(destPath, name)
-	os.WriteFile(filePath, content, 0o666)
+	if err := os.WriteFile(filePath, content, 0o600); err != nil {
+		return
+	}
 	chownReport(filePath)
 }
 
@@ -82,7 +84,7 @@ func savePlatformSnapshot() {
 		os.Remove(snapshotPath)
 		return
 	}
-	os.WriteFile(snapshotPath, sPlatformMetadata, 0o666)
+	os.WriteFile(snapshotPath, sPlatformMetadata, 0o600)
 	chownReport(snapshotPath)
 }
 
@@ -95,7 +97,7 @@ func readPlatformSnapshot() json.RawMessage {
 }
 
 func initReportDir(path string) {
-	os.MkdirAll(path, 0o777)
+	os.MkdirAll(path, 0o700)
 	chownReport(path)
 }
 

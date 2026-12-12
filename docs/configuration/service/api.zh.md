@@ -48,6 +48,9 @@ API 密钥。
 
 默认无需认证。
 
+如果监听器可从其他主机访问，必须设置非空密钥。远程访问还应启用 TLS，
+因为密钥以 Bearer Token 的形式传输。
+
 #### access_control_allow_origin
 
 允许的 CORS 来源,默认使用 `*`。

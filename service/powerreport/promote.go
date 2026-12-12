@@ -21,7 +21,7 @@ func finalizeDraft(draftPath string) {
 		os.RemoveAll(draftPath)
 		return
 	}
-	err = os.MkdirAll(reportsPath, 0o777)
+	err = os.MkdirAll(reportsPath, 0o700)
 	if err != nil {
 		return
 	}

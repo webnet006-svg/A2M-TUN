@@ -65,6 +65,9 @@ func (s *Service) Start(stage adapter.StartStage, scope *adapter.Scope) error {
 		return nil
 	}
 	ctx := scope.Context()
+	if s.options.Secret == "" {
+		s.logger.Warn("API service has no secret; administrative endpoints are unauthenticated")
+	}
 	startedService := daemon.NewAttachedService(ctx)
 	scope.Add(func() error {
 		startedService.Close()

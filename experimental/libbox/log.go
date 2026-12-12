@@ -63,7 +63,7 @@ func configSnapshotPath() string {
 
 func saveConfigSnapshot(configContent string) {
 	snapshotPath := configSnapshotPath()
-	os.WriteFile(snapshotPath, []byte(configContent), 0o666)
+	os.WriteFile(snapshotPath, []byte(configContent), 0o600)
 	chownReport(snapshotPath)
 }
 

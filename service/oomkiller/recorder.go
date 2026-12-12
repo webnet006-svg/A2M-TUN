@@ -229,7 +229,7 @@ func (r *Recorder) WriteReport() error {
 	r.access.Lock()
 	defer r.access.Unlock()
 	reportsDir := filepath.Join(r.basePath, ReportsDirectoryName)
-	err = os.MkdirAll(reportsDir, 0o777)
+	err = os.MkdirAll(reportsDir, 0o700)
 	if err != nil {
 		return E.Cause(err, "create reports directory")
 	}
@@ -516,7 +516,7 @@ func (r *Recorder) ensureDraftLocked() error {
 	if r.closed {
 		return E.New("OOM recorder closed")
 	}
-	err := os.MkdirAll(r.draftPath, 0o777)
+	err := os.MkdirAll(r.draftPath, 0o700)
 	if err != nil {
 		r.logger.Error(E.Cause(err, "OOM report: create draft directory"))
 		return E.Cause(err, "create draft directory ", r.draftPath)
@@ -576,7 +576,7 @@ func (r *Recorder) writeLogLocked() {
 }
 
 func (r *Recorder) writeFile(path string, content []byte) {
-	err := os.WriteFile(path, content, 0o666)
+	err := os.WriteFile(path, content, 0o600)
 	if err != nil {
 		r.logger.Error(E.Cause(err, "OOM report: write ", filepath.Base(path)))
 		return
@@ -602,7 +602,7 @@ func (r *Recorder) chownTree(directory string) {
 }
 
 func appendRecord(path string, record any) error {
-	file, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o666)
+	file, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
 	if err != nil {
 		return err
 	}

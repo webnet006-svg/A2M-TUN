@@ -209,7 +209,7 @@ func (r *Recorder) Start() error {
 		return nil
 	}
 	DiscardDraft(filepath.Dir(r.draftPath))
-	err := os.MkdirAll(r.draftPath, 0o777)
+	err := os.MkdirAll(r.draftPath, 0o700)
 	if err != nil {
 		return E.Cause(err, "create power report draft directory")
 	}
@@ -218,7 +218,7 @@ func (r *Recorder) Start() error {
 		metadataContent, marshalErr := json.Marshal(r.metadata)
 		if marshalErr == nil {
 			metadataPath := filepath.Join(r.draftPath, metadataFileName)
-			os.WriteFile(metadataPath, metadataContent, 0o666)
+				os.WriteFile(metadataPath, metadataContent, 0o600)
 			r.chown(metadataPath)
 		}
 	}
@@ -265,7 +265,7 @@ func (r *Recorder) writeLog() {
 		return
 	}
 	logPath := filepath.Join(r.draftPath, logFileName)
-	err := os.WriteFile(logPath, content, 0o666)
+	err := os.WriteFile(logPath, content, 0o600)
 	if err != nil {
 		return
 	}
@@ -769,7 +769,7 @@ func (r *Recorder) startProfile(request *profileRequest) {
 	if request.removePath != "" {
 		os.Remove(request.removePath)
 	}
-	file, err := os.OpenFile(request.writePath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o666)
+	file, err := os.OpenFile(request.writePath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
 	if err != nil {
 		return
 	}
@@ -839,7 +839,7 @@ func appendRecords[T any](r *Recorder, path string, records []T) error {
 	if len(records) == 0 {
 		return nil
 	}
-	file, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o666)
+	file, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
 	if err != nil {
 		return err
 	}
@@ -861,7 +861,7 @@ func (r *Recorder) writeProfiles() {
 		return
 	}
 	profilePath := filepath.Join(r.draftPath, goroutineProfileFileName)
-	file, err := os.OpenFile(profilePath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o666)
+	file, err := os.OpenFile(profilePath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
 	if err != nil {
 		return
 	}

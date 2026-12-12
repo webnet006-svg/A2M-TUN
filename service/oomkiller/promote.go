@@ -69,7 +69,7 @@ func promoteDirectory(draftPath string, reportsPath string, timestamp time.Time)
 	if err != nil || !info.IsDir() {
 		return
 	}
-	err = os.MkdirAll(reportsPath, 0o777)
+	err = os.MkdirAll(reportsPath, 0o700)
 	if err != nil {
 		return
 	}
@@ -106,7 +106,7 @@ func copyDirectory(sourcePath string, destPath string) error {
 	if err != nil {
 		return err
 	}
-	err = os.MkdirAll(destPath, 0o777)
+	err = os.MkdirAll(destPath, 0o700)
 	if err != nil {
 		return err
 	}
@@ -128,7 +128,7 @@ func copyFile(sourcePath string, destPath string) error {
 		return err
 	}
 	defer source.Close()
-	dest, err := os.OpenFile(destPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o666)
+	dest, err := os.OpenFile(destPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
 	if err != nil {
 		return err
 	}

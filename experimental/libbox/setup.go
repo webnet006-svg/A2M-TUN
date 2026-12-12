@@ -114,8 +114,12 @@ func ReloadSetupOptions(options *SetupOptions) {
 
 func Setup(options *SetupOptions) error {
 	applySetupOptions(options)
-	os.MkdirAll(sWorkingPath, 0o777)
-	os.MkdirAll(sTempPath, 0o777)
+	if err := os.MkdirAll(sWorkingPath, 0o700); err != nil {
+		return E.Cause(err, "create working directory")
+	}
+	if err := os.MkdirAll(sTempPath, 0o700); err != nil {
+		return E.Cause(err, "create temporary directory")
+	}
 	err := redirectStderr(filepath.Join(sWorkingPath, "CrashReport-"+sCrashReportSource+".log"))
 	savePlatformSnapshot()
 	return err
