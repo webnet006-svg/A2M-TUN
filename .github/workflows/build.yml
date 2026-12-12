@@ -708,6 +708,8 @@ jobs:
           path: ~/go/pkg/mod
           key: go-mod-linux-${{ hashFiles('go.sum') }}
           restore-keys: go-mod-linux-
+      - name: Refresh module metadata
+        run: go mod tidy
       - name: Setup Android NDK
         id: setup-ndk
         uses: nttld/setup-ndk@v1
