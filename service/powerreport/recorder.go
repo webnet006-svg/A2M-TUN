@@ -218,7 +218,7 @@ func (r *Recorder) Start() error {
 		metadataContent, marshalErr := json.Marshal(r.metadata)
 		if marshalErr == nil {
 			metadataPath := filepath.Join(r.draftPath, metadataFileName)
-				os.WriteFile(metadataPath, metadataContent, 0o600)
+			os.WriteFile(metadataPath, metadataContent, 0o600)
 			r.chown(metadataPath)
 		}
 	}
