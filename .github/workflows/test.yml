@@ -34,7 +34,7 @@ jobs:
         os:
           - ubuntu-latest
         go:
-          - ~1.26
+          - ~1.26.12
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout
