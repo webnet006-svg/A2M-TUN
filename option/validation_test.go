@@ -55,3 +55,24 @@ func TestValidateTUICAndBandwidth(t *testing.T) {
 		t.Fatal("negative Hysteria bandwidth was accepted")
 	}
 }
+
+func TestValidateShadowTLSVersions(t *testing.T) {
+	v1 := &ShadowTLSInboundOptions{
+		Handshake: ShadowTLSHandshakeOptions{ServerOptions: ServerOptions{Server: "example.com", ServerPort: 443}},
+	}
+	if err := validateShadowTLSInbound("inbounds[0] (shadowtls)", v1); err != nil {
+		t.Fatalf("valid ShadowTLS v1 configuration rejected: %v", err)
+	}
+	v1.Password = "must-not-be-here"
+	if err := validateShadowTLSInbound("inbounds[0] (shadowtls)", v1); err == nil {
+		t.Fatal("ShadowTLS v1 password was accepted")
+	}
+	v3 := &ShadowTLSInboundOptions{
+		Version: 3,
+		Users: []ShadowTLSUser{{Password: "secret"}},
+		Handshake: ShadowTLSHandshakeOptions{ServerOptions: ServerOptions{Server: "example.com", ServerPort: 443}},
+	}
+	if err := validateShadowTLSInbound("inbounds[0] (shadowtls)", v3); err != nil {
+		t.Fatalf("valid ShadowTLS v3 configuration rejected: %v", err)
+	}
+}

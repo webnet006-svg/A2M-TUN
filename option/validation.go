@@ -46,6 +46,14 @@ func validateInboundOptions(path, protocol string, options any) error {
 		return validateShadowsocksInbound(path, value)
 	case ShadowsocksInboundOptions:
 		return validateShadowsocksInbound(path, &value)
+	case *ShadowTLSInboundOptions:
+		return validateShadowTLSInbound(path, value)
+	case ShadowTLSInboundOptions:
+		return validateShadowTLSInbound(path, &value)
+	case *NaiveInboundOptions:
+		return validateNaiveInbound(path, value)
+	case NaiveInboundOptions:
+		return validateNaiveInbound(path, &value)
 	}
 	return nil
 }
@@ -84,6 +92,14 @@ func validateOutboundOptions(path, protocol string, options any) error {
 		return validateShadowsocksOutbound(path, value)
 	case ShadowsocksOutboundOptions:
 		return validateShadowsocksOutbound(path, &value)
+	case *ShadowTLSOutboundOptions:
+		return validateShadowTLSOutbound(path, value)
+	case ShadowTLSOutboundOptions:
+		return validateShadowTLSOutbound(path, &value)
+	case *NaiveOutboundOptions:
+		return validateNaiveOutbound(path, value)
+	case NaiveOutboundOptions:
+		return validateNaiveOutbound(path, &value)
 	}
 	return nil
 }
@@ -359,4 +375,103 @@ func validateShadowsocksOutbound(path string, options *ShadowsocksOutboundOption
 		return nil
 	}
 	return validateNonEmpty(path, "password", options.Password)
+}
+
+func validateShadowTLSHandshake(path, field string, handshake ShadowTLSHandshakeOptions, optional bool) error {
+	if handshake.Server == "" {
+		if optional {
+			return nil
+		}
+		return validationError(path, field+".server", "handshake server is missing", "a server address")
+	}
+	if handshake.ServerPort == 0 {
+		return validationError(path, field+".server_port", "handshake port is zero", "a fixed port from 1 to 65535")
+	}
+	return nil
+}
+
+func validateShadowTLSInbound(path string, options *ShadowTLSInboundOptions) error {
+	version := options.Version
+	if version == 0 {
+		version = 1
+	}
+	if version < 1 || version > 3 {
+		return validationError(path, "version", "unsupported ShadowTLS version", "1, 2 or 3")
+	}
+	if version == 1 && (options.Password != "" || len(options.Users) > 0) {
+		return validationError(path, "password/users", "these fields are not supported by ShadowTLS v1", "remove password and users")
+	}
+	if version == 2 {
+		if err := validateNonEmpty(path, "password", options.Password); err != nil {
+			return err
+		}
+		if len(options.Users) > 0 || options.StrictMode || options.WildcardSNI != ShadowTLSWildcardSNIOff {
+			return validationError(path, "strict_mode/wildcard_sni/users", "field is only supported by ShadowTLS v3", "remove the v3-only fields")
+		}
+	}
+	if version == 3 {
+		if options.Password != "" {
+			return validationError(path, "password", "password is unavailable in ShadowTLS v3 inbound", "use users[].password")
+		}
+		if err := requireUsers(path, len(options.Users)); err != nil {
+			return err
+		}
+		passwords := make([]string, len(options.Users))
+		for i, user := range options.Users {
+			if err := validateNonEmpty(path, fmt.Sprintf("users[%d].password", i), user.Password); err != nil {
+				return err
+			}
+			passwords[i] = user.Password
+		}
+		if err := validateUnique(path, "users", passwords); err != nil {
+			return err
+		}
+	}
+	if version == 1 && options.HandshakeForServerName != nil {
+		return validationError(path, "handshake_for_server_name", "field is unavailable in ShadowTLS v1", "remove the field")
+	}
+	if version == 1 && options.StrictMode {
+		return validationError(path, "strict_mode", "field is unavailable in ShadowTLS v1", "false")
+	}
+	if err := validateShadowTLSHandshake(path, "handshake", options.Handshake, options.WildcardSNI == ShadowTLSWildcardSNIAll); err != nil {
+		return err
+	}
+	return nil
+}
+
+func validateShadowTLSOutbound(path string, options *ShadowTLSOutboundOptions) error {
+	version := options.Version
+	if version == 0 {
+		version = 1
+	}
+	if version < 1 || version > 3 {
+		return validationError(path, "version", "unsupported ShadowTLS version", "1, 2 or 3")
+	}
+	if version == 1 && options.Password != "" {
+		return validationError(path, "password", "password is unavailable in ShadowTLS v1", "remove the field")
+	}
+	if version > 1 {
+		if err := validateNonEmpty(path, "password", options.Password); err != nil {
+			return err
+		}
+	}
+	return validateOutboundTLS(path, options.TLS, true)
+}
+
+func validateNaiveInbound(path string, options *NaiveInboundOptions) error {
+	if err := requireUsers(path, len(options.Users)); err != nil {
+		return err
+	}
+	requiresTLS := options.Network == "" || strings.Contains(string(options.Network), "udp")
+	return validateInboundTLS(path, options.TLS, requiresTLS)
+}
+
+func validateNaiveOutbound(path string, options *NaiveOutboundOptions) error {
+	if err := validateNonEmpty(path, "username", options.Username); err != nil {
+		return err
+	}
+	if err := validateNonEmpty(path, "password", options.Password); err != nil {
+		return err
+	}
+	return validateOutboundTLS(path, options.TLS, true)
 }
