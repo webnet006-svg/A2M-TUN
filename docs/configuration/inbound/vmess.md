@@ -14,7 +14,7 @@
       "alterId": 0
     }
   ],
-  "tls": {},
+  "tls": {"enabled": true},
   "multiplex": {},
   "transport": {}
 }

@@ -50,7 +50,7 @@ func NewInbound(ctx context.Context, router adapter.Router, logger log.ContextLo
 		logger:  logger,
 		users:   options.Users,
 	}
-	if options.TLS != nil {
+	if options.TLS != nil && options.TLS.Enabled {
 		tlsConfig, err := tls.NewServerWithOptions(tls.ServerOptions{
 			Context: ctx,
 			Logger:  logger,
@@ -67,7 +67,7 @@ func NewInbound(ctx context.Context, router adapter.Router, logger log.ContextLo
 		}
 	}
 	var fallbackHandler N.TCPConnectionHandlerEx
-	if options.Fallback != nil && options.Fallback.Server != "" || len(options.FallbackForALPN) > 0 {
+	if (options.Fallback != nil && options.Fallback.Server != "") || len(options.FallbackForALPN) > 0 {
 		if options.Fallback != nil && options.Fallback.Server != "" {
 			inbound.fallbackAddr = options.Fallback.Build()
 			if !inbound.fallbackAddr.IsValid() {

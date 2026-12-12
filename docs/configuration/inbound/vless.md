@@ -14,7 +14,7 @@
       "flow": ""
     }
   ],
-  "tls": {},
+  "tls": {"enabled": true},
   "multiplex": {},
   "transport": {}
 }

@@ -1,0 +1,57 @@
+package option
+
+import "testing"
+
+func TestValidateVLESSInbound(t *testing.T) {
+	valid := &VLESSInboundOptions{Users: []VLESSUser{{UUID: "550e8400-e29b-41d4-a716-446655440000"}}}
+	if err := validateVLESSInbound("inbounds[0] (vless)", valid); err != nil {
+		t.Fatalf("valid VLESS configuration rejected: %v", err)
+	}
+	if err := validateVLESSInbound("inbounds[0] (vless)", &VLESSInboundOptions{}); err == nil {
+		t.Fatal("empty VLESS users were accepted")
+	}
+	invalid := &VLESSInboundOptions{Users: []VLESSUser{
+		{UUID: "550e8400-e29b-41d4-a716-446655440000"},
+		{UUID: "550e8400-e29b-41d4-a716-446655440000"},
+	}}
+	if err := validateVLESSInbound("inbounds[0] (vless)", invalid); err == nil {
+		t.Fatal("duplicate VLESS UUIDs were accepted")
+	}
+}
+
+func TestValidateCredentialsAndTLS(t *testing.T) {
+	trojan := &TrojanInboundOptions{Users: []TrojanUser{{Password: ""}}}
+	if err := validateTrojanInbound("inbounds[0] (trojan)", trojan); err == nil {
+		t.Fatal("empty Trojan password was accepted")
+	}
+
+	anyTLS := &AnyTLSInboundOptions{Users: []AnyTLSUser{{Password: "secret"}}}
+	if err := validateAnyTLSInbound("inbounds[0] (anytls)", anyTLS); err == nil {
+		t.Fatal("AnyTLS without TLS was accepted")
+	}
+
+	plain := &VLESSInboundOptions{
+		Users: []VLESSUser{{UUID: "550e8400-e29b-41d4-a716-446655440000"}},
+		InboundTLSOptionsContainer: InboundTLSOptionsContainer{
+			TLS: &InboundTLSOptions{ServerName: "example.com"},
+		},
+	}
+	if err := validateVLESSInbound("inbounds[0] (vless)", plain); err == nil {
+		t.Fatal("TLS fields with enabled=false were accepted")
+	}
+}
+
+func TestValidateTUICAndBandwidth(t *testing.T) {
+	valid := &TUICInboundOptions{
+		Users: []TUICUser{{UUID: "550e8400-e29b-41d4-a716-446655440000", Password: "secret"}},
+		InboundTLSOptionsContainer: InboundTLSOptionsContainer{
+			TLS: &InboundTLSOptions{Enabled: true},
+		},
+	}
+	if err := validateTUICInbound("inbounds[0] (tuic)", valid); err != nil {
+		t.Fatalf("valid TUIC configuration rejected: %v", err)
+	}
+	if err := validateHysteriaInbound("inbounds[0] (hysteria)", &HysteriaInboundOptions{UpMbps: -1}); err == nil {
+		t.Fatal("negative Hysteria bandwidth was accepted")
+	}
+}

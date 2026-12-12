@@ -20,7 +20,7 @@ icon: material/new-box
     }
   ],
   "padding_scheme": [],
-  "tls": {}
+  "tls": {"enabled": true}
 }
 ```
 

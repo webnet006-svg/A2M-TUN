@@ -44,6 +44,11 @@ icon: material/new-box
 
 ### Inbound
 
+`tls` is disabled unless `enabled` is explicitly set to `true`. An empty
+object (`"tls": {}`) is therefore equivalent to no TLS configuration. If TLS
+fields are provided while `enabled` is `false`, the configuration is rejected
+to avoid silently running with a different security policy.
+
 ```json
 {
   "enabled": true,
@@ -113,6 +118,10 @@ icon: material/new-box
 ```
 
 ### Outbound
+
+`tls` is disabled unless `enabled` is explicitly set to `true`. Protocols that
+require TLS (for example AnyTLS, Hysteria, Hysteria2 and TUIC) reject a missing
+or disabled TLS configuration.
 
 ```json
 {

@@ -68,7 +68,7 @@ func NewInbound(ctx context.Context, router adapter.Router, logger log.ContextLo
 		return it.Flow
 	}))
 	inbound.service = service
-	if options.TLS != nil {
+	if options.TLS != nil && options.TLS.Enabled {
 		inbound.tlsConfig, err = tls.NewServerWithOptions(tls.ServerOptions{
 			Context: ctx,
 			Logger:  logger,

@@ -136,6 +136,9 @@ func checkInbounds(inbounds []Inbound) error {
 			return E.New("duplicate inbound tag: ", tag)
 		}
 		seen[tag] = true
+		if err := validateInboundOptions("inbounds["+F.ToString(i)+"] ("+inbound.Type+")", inbound.Type, inbound.Options); err != nil {
+			return err
+		}
 	}
 	return nil
 }
@@ -151,6 +154,9 @@ func checkOutbounds(outbounds []Outbound, endpoints []Endpoint) error {
 			return E.New("duplicate outbound/endpoint tag: ", tag)
 		}
 		seen[tag] = true
+		if err := validateOutboundOptions("outbounds["+F.ToString(i)+"] ("+outbound.Type+")", outbound.Type, outbound.Options); err != nil {
+			return err
+		}
 	}
 	for i, endpoint := range endpoints {
 		tag := endpoint.Tag
