@@ -87,7 +87,9 @@ func TestValidateV2RayTransportAndReality(t *testing.T) {
 		GRPCOptions: V2RayGRPCOptions{},
 	}
 	grpc := &VLESSInboundOptions{
-		Users: []VLESSUser{{UUID: "550e8400-e29b-41d4-a716-446655440000"}},
+		Users: []VLESSUser{
+			{UUID: "550e8400-e29b-41d4-a716-446655440000"},
+		},
 		Transport: grpcTransport,
 	}
 	if err := validateVLESSInbound("inbounds[0] (vless)", grpc); err == nil {
