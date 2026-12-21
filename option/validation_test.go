@@ -28,6 +28,18 @@ func TestValidateCredentialsAndTLS(t *testing.T) {
 	if err := validateTrojanInbound("inbounds[0] (trojan)", trojan); err == nil {
 		t.Fatal("empty Trojan password was accepted")
 	}
+	trojanTLS := &TrojanInboundOptions{
+		Users: []TrojanUser{{Password: "secret"}},
+		InboundTLSOptionsContainer: InboundTLSOptionsContainer{
+			TLS: &InboundTLSOptions{Enabled: true},
+		},
+	}
+	if err := validateTrojanInbound("inbounds[0] (trojan)", trojanTLS); err != nil {
+		t.Fatalf("Trojan with TLS was rejected: %v", err)
+	}
+	if err := validateTrojanInbound("inbounds[0] (trojan)", &TrojanInboundOptions{Users: []TrojanUser{{Password: "secret"}}}); err == nil {
+		t.Fatal("Trojan without TLS was accepted")
+	}
 
 	anyTLS := &AnyTLSInboundOptions{Users: []AnyTLSUser{{Password: "secret"}}}
 	if err := validateAnyTLSInbound("inbounds[0] (anytls)", anyTLS); err == nil {

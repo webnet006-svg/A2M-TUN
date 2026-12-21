@@ -283,7 +283,7 @@ func validateTrojanInbound(path string, options *TrojanInboundOptions) error {
 	if err := validateUnique(path, "users", passwords); err != nil {
 		return err
 	}
-	if err := validateInboundTLS(path, options.TLS, false); err != nil {
+	if err := validateInboundTLS(path, options.TLS, true); err != nil {
 		return err
 	}
 	return validateV2RayTransport(path, options.Transport, options.TLS != nil && options.TLS.Enabled)
@@ -293,7 +293,7 @@ func validateTrojanOutbound(path string, options *TrojanOutboundOptions) error {
 	if err := validateNonEmpty(path, "password", options.Password); err != nil {
 		return err
 	}
-	if err := validateOutboundTLS(path, options.TLS, false); err != nil {
+	if err := validateOutboundTLS(path, options.TLS, true); err != nil {
 		return err
 	}
 	return validateV2RayTransport(path, options.Transport, options.TLS != nil && options.TLS.Enabled)
