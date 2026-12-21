@@ -101,6 +101,10 @@ func validateOutboundOptions(path, protocol string, options any) error {
 		return validateNaiveOutbound(path, value)
 	case NaiveOutboundOptions:
 		return validateNaiveOutbound(path, &value)
+	case *SSHOutboundOptions:
+		return validateSSHOutbound(path, value)
+	case SSHOutboundOptions:
+		return validateSSHOutbound(path, &value)
 	}
 	return nil
 }
@@ -300,6 +304,25 @@ func validateTrojanOutbound(path string, options *TrojanOutboundOptions) error {
 		return err
 	}
 	return validateV2RayTransport(path, options.Transport, options.TLS != nil && options.TLS.Enabled)
+}
+
+func validateSSHOutbound(path string, options *SSHOutboundOptions) error {
+	if err := validateNonEmpty(path, "server", options.Server); err != nil {
+		return err
+	}
+	if err := validateNonEmpty(path, "user", options.User); err != nil {
+		return err
+	}
+	if options.ServerPort == 0 {
+		return validationError(path, "server_port", "port is zero", "a fixed port from 1 to 65535")
+	}
+	if options.Password == "" && len(options.PrivateKey) == 0 && options.PrivateKeyPath == "" {
+		return validationError(path, "authentication", "no authentication method configured", "password or private_key")
+	}
+	if len(options.HostKey) == 0 {
+		return validationError(path, "host_key", "host key pinning is required", "at least one authorized SSH host key")
+	}
+	return nil
 }
 
 func validateAnyTLSInbound(path string, options *AnyTLSInboundOptions) error {

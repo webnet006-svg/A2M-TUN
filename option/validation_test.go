@@ -137,3 +137,25 @@ func TestValidateShadowTLSVersions(t *testing.T) {
 		t.Fatalf("valid ShadowTLS v3 configuration rejected: %v", err)
 	}
 }
+
+func TestValidateSSHOutbound(t *testing.T) {
+	base := &SSHOutboundOptions{
+		ServerOptions: ServerOptions{Server: "ssh.example.com", ServerPort: 22},
+		User:          "tunnel",
+		Password:      "secret",
+		HostKey:       []string{"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFake"},
+	}
+	if err := validateSSHOutbound("outbounds[0] (ssh)", base); err != nil {
+		t.Fatalf("valid SSH configuration rejected: %v", err)
+	}
+	unsafe := *base
+	unsafe.HostKey = nil
+	if err := validateSSHOutbound("outbounds[0] (ssh)", &unsafe); err == nil {
+		t.Fatal("SSH without host key pinning was accepted")
+	}
+	noAuth := *base
+	noAuth.Password = ""
+	if err := validateSSHOutbound("outbounds[0] (ssh)", &noAuth); err == nil {
+		t.Fatal("SSH without authentication was accepted")
+	}
+}
