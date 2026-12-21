@@ -26,6 +26,14 @@ on:
           - macOS-standalone
           - iOS-jailbreak
           - publish-android
+      android_artifacts:
+        description: "Android artifact profile"
+        required: false
+        type: choice
+        default: fast
+        options:
+          - fast
+          - all
       test_message:
         description: "TestFlight test message"
         required: false
@@ -742,7 +750,7 @@ jobs:
           compression-level: 0
   build_android:
     name: Build Android (${{ matrix.variant }})
-    if: (github.event_name != 'workflow_dispatch' || inputs.build == 'All' || inputs.build == 'Android') && github.ref != 'refs/heads/oldstable'
+    if: (github.event_name != 'workflow_dispatch' || inputs.build == 'All' || inputs.build == 'Android') && github.ref != 'refs/heads/oldstable' && (matrix.variant == 'other' || (github.event_name == 'workflow_dispatch' && inputs.android_artifacts == 'all'))
     runs-on: ubuntu-latest
     needs:
       - calculate_version
