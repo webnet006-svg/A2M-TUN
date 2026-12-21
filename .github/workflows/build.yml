@@ -26,14 +26,6 @@ on:
           - macOS-standalone
           - iOS-jailbreak
           - publish-android
-      android_artifacts:
-        description: "Android artifact profile"
-        required: false
-        type: choice
-        default: fast
-        options:
-          - fast
-          - all
       test_message:
         description: "TestFlight test message"
         required: false
@@ -806,29 +798,24 @@ jobs:
           git ls-remote --exit-code --tags origin v${{ needs.calculate_version.outputs.version }} || echo "PUBLISHED=false" >> "$GITHUB_ENV"
           git tag v${{ needs.calculate_version.outputs.version }} -f
       - name: Download libraries
-        if: matrix.variant == 'other' || (github.event_name == 'workflow_dispatch' && inputs.android_artifacts == 'all')
         uses: actions/download-artifact@v4
         with:
           pattern: libbox-android-*
           path: libbox-inputs
           merge-multiple: true
       - name: Merge libraries
-        if: matrix.variant == 'other' || (github.event_name == 'workflow_dispatch' && inputs.android_artifacts == 'all')
         run: |-
           go run ./cmd/internal/merge_aar -output libbox.aar libbox-inputs/*/libbox.aar
           go run ./cmd/internal/merge_aar -output libbox-legacy.aar libbox-inputs/*/libbox-legacy.aar
       - name: Checkout submodule recursive
-        if: matrix.variant == 'other' || (github.event_name == 'workflow_dispatch' && inputs.android_artifacts == 'all')
         run: |-
           cd clients/android
           git submodule update --init --recursive -v
       - name: Setup Gradle
-        if: matrix.variant == 'other' || (github.event_name == 'workflow_dispatch' && inputs.android_artifacts == 'all')
         uses: gradle/actions/setup-gradle@3f131e8634966bd73d06cc69884922b02e6faf92 # v6.2.0
         with:
           cache-provider: basic
       - name: Prepare release signing
-        if: matrix.variant == 'other' || (github.event_name == 'workflow_dispatch' && inputs.android_artifacts == 'all')
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |-
@@ -837,15 +824,14 @@ jobs:
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > clients/android/app/release.keystore
           chmod 600 clients/android/app/release.keystore
       - name: Update version
-        if: (matrix.variant == 'other' || (github.event_name == 'workflow_dispatch' && inputs.android_artifacts == 'all')) && github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch'
         run: |-
           go run -v ./cmd/internal/update_android_version --ci
       - name: Update nightly version
-        if: (matrix.variant == 'other' || (github.event_name == 'workflow_dispatch' && inputs.android_artifacts == 'all')) && github.event_name != 'workflow_dispatch'
+        if: github.event_name != 'workflow_dispatch'
         run: |-
           go run -v ./cmd/internal/update_android_version --ci --nightly
       - name: Android unit tests and APK build
-        if: matrix.variant == 'other' || (github.event_name == 'workflow_dispatch' && inputs.android_artifacts == 'all')
         run: |-
           mkdir -p clients/android/app/libs
           cp *.aar clients/android/app/libs
@@ -855,7 +841,6 @@ jobs:
           ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
           LOCAL_PROPERTIES: ${{ secrets.LOCAL_PROPERTIES }}
       - name: Prepare upload
-        if: matrix.variant == 'other' || (github.event_name == 'workflow_dispatch' && inputs.android_artifacts == 'all')
         run: |-
           mkdir -p dist
           cp clients/android/${{ matrix.output }} dist
@@ -869,7 +854,6 @@ jobs:
           EOF
           cat dist/SFA-version-metadata.json
       - name: Upload artifact
-        if: matrix.variant == 'other' || (github.event_name == 'workflow_dispatch' && inputs.android_artifacts == 'all')
         uses: actions/upload-artifact@v4
         with:
           name: binary-android-apks-${{ matrix.variant }}
