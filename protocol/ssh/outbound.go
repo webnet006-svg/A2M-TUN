@@ -79,7 +79,7 @@ func NewOutbound(ctx context.Context, router adapter.Router, logger log.ContextL
 		outbound.serverAddr.Port = 22
 	}
 	if outbound.user == "" {
-		outbound.user = "root"
+		return nil, E.New("SSH user is required; refusing implicit root user")
 	}
 	if outbound.clientVersion == "" {
 		outbound.clientVersion = randomVersion()
@@ -118,6 +118,9 @@ func NewOutbound(ctx context.Context, router adapter.Router, logger log.ContextL
 			}
 			outbound.hostKey = append(outbound.hostKey, key)
 		}
+	}
+	if len(outbound.hostKey) == 0 {
+		return nil, E.New("SSH host_key is required; refusing unverified host keys")
 	}
 	return outbound, nil
 }
