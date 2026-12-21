@@ -200,6 +200,9 @@ func validateV2RayTransport(path string, transport *V2RayTransportOptions, tlsEn
 	if transport.Type == C.V2RayTransportTypeQUIC && !tlsEnabled {
 		return validationError(path, "transport", "QUIC transport requires TLS", "tls.enabled=true")
 	}
+	if transport.Type == C.V2RayTransportTypeGRPC && strings.TrimSpace(transport.GRPCOptions.ServiceName) == "" {
+		return validationError(path, "transport.service_name", "gRPC service name is missing", "a non-empty service name")
+	}
 	return nil
 }
 

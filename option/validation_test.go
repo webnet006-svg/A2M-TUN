@@ -82,6 +82,20 @@ func TestValidateV2RayTransportAndReality(t *testing.T) {
 	if err := validateVLESSInbound("inbounds[0] (vless)", base); err == nil {
 		t.Fatal("V2Ray QUIC transport without TLS was accepted")
 	}
+	grpc := &VLESSInboundOptions{
+		Users: []VLESSUser{{UUID: "550e8400-e29b-41d4-a716-446655440000"}},
+		Transport: &V2RayTransportOptions{
+			Type:        C.V2RayTransportTypeGRPC,
+			GRPCOptions: V2RayGRPCOptions{},
+		},
+	}
+	if err := validateVLESSInbound("inbounds[0] (vless)", grpc); err == nil {
+		t.Fatal("gRPC without service_name was accepted")
+	}
+	grpc.GRPCOptions.ServiceName = "a2m"
+	if err := validateVLESSInbound("inbounds[0] (vless)", grpc); err != nil {
+		t.Fatalf("valid gRPC transport was rejected: %v", err)
+	}
 
 	reality := &VLESSInboundOptions{
 		Users: []VLESSUser{
