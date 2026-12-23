@@ -367,3 +367,29 @@ du système IP Finder fonctionnel utilisé sur l'appareil.
   et autres réglages ne seront pas supprimés.
 - Toute configuration unifiée devra être validée par Libbox avant démarrage ou
   rechargement, avec un repli explicite et un journal sans secrets en cas d'échec.
+
+## 15. Mise à jour de suivi — 23 décembre 2026
+
+Les constats historiques ci-dessus sont conservés pour la traçabilité. Les
+éléments suivants ont depuis été traités et validés par les workflows GitHub
+Actions du commit `435629bc` :
+
+- IP Finder : confirmation de l'état du mode avion et restauration de l'état
+  initial en cas d'arrêt ou d'erreur.
+- AdBlock : activé par défaut pour une nouvelle installation, sans écraser le
+  choix déjà enregistré d'un utilisateur existant.
+- Réseau/DNS : écran unifié, replis indépendants DNS/AdBlock et migration des
+  anciens noms `doh`, `dot`, `doq` et `dns` vers les types actuels.
+- VMess/Trojan : conservation correcte de `serviceName` gRPC et absence de
+  conversion d'un chemin WebSocket en nom de service.
+- Crashs : rattachement de journaux moteur bornés et masqués aux rapports JVM.
+- TUIC et Shadowsocks : UUID contrôlé, méthodes Shadowsocks centralisées et
+  normalisées.
+- SSH/Hysteria2 : importation, édition, génération et export `.a2m` présents ;
+  une clé privée SSH reste volontairement exclue des liens partageables.
+
+Le workflow Build vérifié sur ce commit a produit la bibliothèque Android
+`arm64` et les APK Android prévus par le profil rapide. Les connexions réelles
+avec des serveurs VMess, Trojan, SSH, Hysteria2, TUIC et Shadowsocks, ainsi que
+la validation sur appareil, restent des preuves à obtenir séparément ; les tests
+de parsing ou `Libbox.checkConfig` ne les remplacent pas.
